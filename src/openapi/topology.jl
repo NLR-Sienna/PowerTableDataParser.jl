@@ -127,7 +127,11 @@ a `FixedAdmittance` for every row carrying nonzero shunt admittance.
 `number` is the table's bus number and is distinct from `id`: ids come from the
 registry's single counter, shared across every component type.
 """
-function bus_csv_parser!(sys::OpenAPISystem, data::PowerSystemTableData)
+function bus_csv_parser!(
+    sys::OpenAPISystem,
+    rec::RecordedOutputs,
+    data::PowerSystemTableData,
+)
     reg = get_registry(sys)
     per_unit = uses_per_unit(sys)
     area_peaks = _peak_loads(sys, data, _area_name)
@@ -153,6 +157,17 @@ function bus_csv_parser!(sys::OpenAPISystem, data::PowerSystemTableData)
         set_value!(ps_bus, :area, area_id)
         set_value!(ps_bus, :load_zone, get_id(reg, "LoadZone", _zone_name(bus)))
         set_value!(ps_bus, :base_voltage, bus.base_voltage, "kV")
+        bus_name = bus.name
+        bus_id = get_value(ps_bus, :id)
+        record_output!(
+            rec,
+            "PowerFlowVoltageMagnitude",
+            "ACBus",
+            bus_id,
+            bus_name,
+            bus.voltage,
+        )
+        record_output!(rec, "PowerFlowVoltageAngle", "ACBus", bus_id, bus_name, bus.angle)
         set_value!(
             ps_bus,
             :voltage_limits,

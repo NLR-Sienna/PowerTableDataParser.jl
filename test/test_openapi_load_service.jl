@@ -2,7 +2,7 @@ function _services()
     data = PDP.PowerSystemTableData(RTS_GMLC_DIR, 100.0, DESCRIPTORS)
     sys = PDP.OpenAPISystem(100.0)
     PDP.loadzone_csv_parser!(sys, data)
-    PDP.bus_csv_parser!(sys, data)
+    PDP.bus_csv_parser!(sys, PDP.RecordedOutputs("tables"), data)
     # Reserve membership resolves eligibility rules against registered device components,
     # so generators must exist before services.
     PDP.gen_csv_parser!(sys, data)

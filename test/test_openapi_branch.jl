@@ -2,7 +2,7 @@ function _branches()
     data = PDP.PowerSystemTableData(RTS_GMLC_DIR, 100.0, DESCRIPTORS)
     sys = PDP.OpenAPISystem(100.0)
     PDP.loadzone_csv_parser!(sys, data)
-    PDP.bus_csv_parser!(sys, data)
+    PDP.bus_csv_parser!(sys, PDP.RecordedOutputs("tables"), data)
     PDP.branch_csv_parser!(sys, data)
     return sys, data
 end
