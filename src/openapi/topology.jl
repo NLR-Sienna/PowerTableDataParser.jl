@@ -157,17 +157,10 @@ function bus_csv_parser!(
         set_value!(ps_bus, :area, area_id)
         set_value!(ps_bus, :load_zone, get_id(reg, "LoadZone", _zone_name(bus)))
         set_value!(ps_bus, :base_voltage, bus.base_voltage, "kV")
-        bus_name = bus.name
         bus_id = get_value(ps_bus, :id)
         record_output!(
-            rec,
-            "PowerFlowVoltageMagnitude",
-            "ACBus",
-            bus_id,
-            bus_name,
-            bus.voltage,
-        )
-        record_output!(rec, "PowerFlowVoltageAngle", "ACBus", bus_id, bus_name, bus.angle)
+            rec, "PowerFlowVoltageMagnitude", "ACBus", bus_id, bus.name, bus.voltage)
+        record_output!(rec, "PowerFlowVoltageAngle", "ACBus", bus_id, bus.name, bus.angle)
         set_value!(
             ps_bus,
             :voltage_limits,
