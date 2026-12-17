@@ -112,6 +112,9 @@ end
     @test cost["cost_type"] == "THERMAL"
     @test cost["variable_operation_cost"]["variable_cost_type"] == "ENERGY_INPUT"
     @test cost["variable_operation_cost"]["value_curve"]["curve_type"] == "INCREMENTAL"
+    @test cost["variable_operation_cost"]["energy_input_units"] == "MMBtu"
+    @test cost["variable_operation_cost"]["energy_input_cost_units"] == "USD/MMBtu"
+    @test cost["variable_operation_cost"]["energy_input_cost"] isa Real
     @test cost["variable_operation_cost"]["value_curve"]["function_data"]["x_coords"] isa
           Vector
 end

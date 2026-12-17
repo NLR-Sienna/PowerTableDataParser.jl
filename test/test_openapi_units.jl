@@ -7,11 +7,10 @@ end
 @testset "set_value! assigns units that have no conversion factor" begin
     # to_default is 0.0 for Angle and null for pu bases, so no factor exists.
     # Assignment must still work when source and target already agree.
-    bus = PDP.stage(PDP.PO.ACBus)
-    PDP.set_value!(bus, :angle, 0.3, "rad")
-    @test PDP.get_value(bus, :angle) == 0.3
-
     line = PDP.stage(PDP.PO.Line)
+    PDP.set_value!(line, :angle_limits, (min = -0.3, max = 0.3), "rad")
+    @test PDP.get_value(line, :angle_limits).max == 0.3
+
     PDP.set_value!(line, :r, 0.003, "pu")
     @test PDP.get_value(line, :r) == 0.003
 end
@@ -37,17 +36,17 @@ end
 end
 
 @testset "set_value! converts degrees to radians" begin
-    bus = PDP.stage(PDP.PO.ACBus)
-    PDP.set_value!(bus, :angle, 180.0, "deg")
-    @test PDP.get_value(bus, :angle) ≈ pi
-    PDP.set_value!(bus, :angle, 0.0, "deg")
-    @test PDP.get_value(bus, :angle) == 0.0
+    line = PDP.stage(PDP.PO.Line)
+    PDP.set_value!(line, :angle_limits, (min = -180.0, max = 180.0), "deg")
+    @test PDP.get_value(line, :angle_limits).max ≈ pi
+    PDP.set_value!(line, :angle_limits, (min = 0.0, max = 0.0), "deg")
+    @test PDP.get_value(line, :angle_limits).max == 0.0
 end
 
 @testset "set_value! rejects pu, which needs a base rather than a factor" begin
     bus = PDP.stage(PDP.PO.ACBus)
-    # magnitude is declared pu on base_voltage; kV cannot be converted into it.
-    @test_throws IS.DataFormatError PDP.set_value!(bus, :magnitude, 138.0, "kV")
+    # voltage_setpoint is declared pu on base_voltage; kV cannot be converted into it.
+    @test_throws IS.DataFormatError PDP.set_value!(bus, :voltage_setpoint, 138.0, "kV")
 end
 
 @testset "set_value! rejects units absent from the vocabulary" begin

@@ -321,8 +321,8 @@ function make_thermal_generator(
         :operation_cost,
         make_thermal_cost(data, gen, cols; per_unit = uses_per_unit(sys)),
     )
-    set_value!(component, :active_power, gen.active_power, "MW")
-    set_value!(component, :reactive_power, reactive_power, "MVAr")
+    set_value!(component, :active_power_setpoint, gen.active_power, "MW")
+    set_value!(component, :reactive_power_setpoint, reactive_power, "MVAr")
     set_value!(
         component,
         :rating,
@@ -362,7 +362,8 @@ function make_synchronous_condenser(
     set_value!(component, :name, gen.name)
     set_value!(component, :available, gen.available)
     set_value!(component, :bus, bus_id)
-    set_value!(component, :reactive_power, reactive_power, "MVAr")
+    set_value!(component, :control_mode, "FIXED")
+    set_value!(component, :reactive_power_setpoint, reactive_power, "MVAr")
     set_value!(
         component,
         :rating,
@@ -395,8 +396,8 @@ function make_renewable_generator(
         make_renewable_cost(data, gen, cols; per_unit = uses_per_unit(sys)),
     )
     set_value!(component, :prime_mover_type, prime_mover_type(gen.unit_type))
-    set_value!(component, :active_power, gen.active_power, "MW")
-    set_value!(component, :reactive_power, reactive_power, "MVAr")
+    set_value!(component, :active_power_setpoint, gen.active_power, "MW")
+    set_value!(component, :reactive_power_setpoint, reactive_power, "MVAr")
     set_value!(
         component,
         :rating,
@@ -404,7 +405,7 @@ function make_renewable_generator(
         "MVA",
     )
     _set_optional!(component, :reactive_power_limits, reactive_power_limits, "MVAr")
-    set_value!(component, :power_factor, gen.power_factor, "1")
+    set_value!(component, :power_factor_setpoint, gen.power_factor, "1")
     set_value!(component, :base_power, device_base_power(sys, gen), "MVA")
     return component
 end
@@ -429,15 +430,15 @@ function make_renewable_generator(
     set_value!(component, :available, gen.available)
     set_value!(component, :bus, bus_id)
     set_value!(component, :prime_mover_type, prime_mover_type(gen.unit_type))
-    set_value!(component, :active_power, gen.active_power, "MW")
-    set_value!(component, :reactive_power, reactive_power, "MVAr")
+    set_value!(component, :active_power_setpoint, gen.active_power, "MW")
+    set_value!(component, :reactive_power_setpoint, reactive_power, "MVAr")
     set_value!(
         component,
         :rating,
         calculate_gen_rating(_active_power_limits(gen), reactive_power_limits),
         "MVA",
     )
-    set_value!(component, :power_factor, gen.power_factor, "1")
+    set_value!(component, :power_factor_setpoint, gen.power_factor, "1")
     set_value!(component, :base_power, device_base_power(sys, gen), "MVA")
     return component
 end
@@ -463,8 +464,8 @@ function make_hydro_dispatch(
         make_hydro_cost(data, gen, cols; per_unit = uses_per_unit(sys)),
     )
     set_value!(component, :prime_mover_type, prime_mover_type(gen.unit_type))
-    set_value!(component, :active_power, gen.active_power, "MW")
-    set_value!(component, :reactive_power, reactive_power, "MVAr")
+    set_value!(component, :active_power_setpoint, gen.active_power, "MW")
+    set_value!(component, :reactive_power_setpoint, reactive_power, "MVAr")
     set_value!(
         component,
         :rating,
@@ -586,8 +587,8 @@ function make_hydro_turbine(
         :operation_cost,
         make_hydro_cost(data, gen, cols; per_unit = uses_per_unit(sys)),
     )
-    set_value!(component, :active_power, gen.active_power, "MW")
-    set_value!(component, :reactive_power, reactive_power, "MVAr")
+    set_value!(component, :active_power_setpoint, gen.active_power, "MW")
+    set_value!(component, :reactive_power_setpoint, reactive_power, "MVAr")
     set_value!(
         component,
         :rating,
@@ -660,7 +661,7 @@ function make_storage(
         "1",
     )
     set_value!(component, :rating, row.rating, "MVA")
-    set_value!(component, :active_power, row.active_power, "MW")
+    set_value!(component, :active_power_setpoint, row.active_power, "MW")
     set_value!(
         component,
         :input_active_power_limits,
@@ -678,7 +679,7 @@ function make_storage(
         :efficiency,
         IC.InOut(; in = row.input_efficiency, out = row.output_efficiency),
     )
-    set_value!(component, :reactive_power, reactive_power, "MVAr")
+    set_value!(component, :reactive_power_setpoint, reactive_power, "MVAr")
     _set_optional!(component, :reactive_power_limits, reactive_power_limits, "MVAr")
     set_value!(component, :base_power, row.base_power, "MVA")
     return component

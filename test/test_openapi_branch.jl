@@ -78,8 +78,6 @@ end
     limits = PDP.get_value(a1, :angle_limits)
     @test limits.min ≈ -3.1416
     @test limits.max ≈ 3.1416
-    @test iszero(PDP.get_value(a1, :active_power_flow))
-    @test iszero(PDP.get_value(a1, :reactive_power_flow))
 end
 
 @testset "transformer parameters land on the circuit" begin
@@ -125,8 +123,6 @@ end
         rating_b = nothing,
         rating_c = nothing,
         tap = 1.02,
-        active_power_flow = 0.0,
-        reactive_power_flow = 0.0,
     )
     PDP._add_transformer!(sys, row, arc, 138.0, 230.0)
 

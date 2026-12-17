@@ -236,6 +236,10 @@ end
 # The tables state heat rates in Btu/kWh (MBtu/MWh); the EnergyInputCurve records MMBtu.
 const MBTU_TO_MMBTU = 1.0e-3
 
+# Unit-vocabulary keys of the 0.6.0 schemas; the wire carries these exact strings.
+const ENERGY_INPUT_UNIT = "MMBtu"
+const ENERGY_INPUT_COST_UNIT = "USD/MMBtu"
+
 """Heat-rate cost pairs with the heat rate in MMBtu/MWh."""
 function heat_rate_pairs(gen::NamedTuple, cols::HeatRateColumns; per_unit::Bool = false)
     return [
@@ -315,9 +319,10 @@ function make_thermal_cost(
                 value_curve = PC.ValueCurve(value_curve),
                 power_units = IC.UnitSystem("NATURAL_UNITS"),
                 variable_cost_type = "ENERGY_INPUT",
-                energy_input_cost = price,
-                energy_input_units = PC.EnergyInputUnit("MMBTU"),
-                energy_input_cost_units = PC.EnergyInputUnit("MMBTU"),
+                energy_input_type = PC.EnergyInputType("FUEL"),
+                energy_input_cost = PC.EnergyInputCurveEnergyInputCost(price),
+                energy_input_units = ENERGY_INPUT_UNIT,
+                energy_input_cost_units = ENERGY_INPUT_COST_UNIT,
                 vom_cost = _vom_curve(gen),
             ),
         ),
@@ -381,9 +386,10 @@ function make_hydro_cost(
                 ),
                 power_units = IC.UnitSystem("NATURAL_UNITS"),
                 variable_cost_type = "ENERGY_INPUT",
-                energy_input_cost = price,
-                energy_input_units = PC.EnergyInputUnit("MMBTU"),
-                energy_input_cost_units = PC.EnergyInputUnit("MMBTU"),
+                energy_input_type = PC.EnergyInputType("FUEL"),
+                energy_input_cost = PC.EnergyInputCurveEnergyInputCost(price),
+                energy_input_units = ENERGY_INPUT_UNIT,
+                energy_input_cost_units = ENERGY_INPUT_COST_UNIT,
                 vom_cost = _vom_curve(gen),
             ),
         ),

@@ -109,6 +109,8 @@ end
     for condenser in condensers
         # Base MVA is 0 upstream in RTS-GMLC; a zero base is unusable downstream.
         @test PDP.get_value(condenser, :base_power) ≈ 100.0
+        @test PDP.get_value(condenser, :control_mode) == "FIXED"
+        @test PDP.get_value(condenser, :reactive_power_setpoint) isa Float64
         @test PDP.get_value(condenser, :rating) ≈ 200.0
         limits = PDP.get_value(condenser, :reactive_power_limits)
         @test limits.max ≈ 200.0
@@ -119,7 +121,7 @@ end
     sys, _ = _generation()
     for gen in PDP.get_components(sys, "RenewableNonDispatch")
         @test PDP.get_value(gen, :prime_mover_type) == "PVe"
-        @test PDP.get_value(gen, :power_factor) ≈ 1.0
+        @test PDP.get_value(gen, :power_factor_setpoint) ≈ 1.0
     end
     movers = Set(
         PDP.get_value(g, :prime_mover_type) for

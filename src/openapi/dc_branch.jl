@@ -69,7 +69,7 @@ function dc_branch_csv_parser!(sys::OpenAPISystem, data::PowerSystemTableData)
         set_value!(line, :name, dc_branch.name)
         set_value!(line, :available, true)
         set_value!(line, :arc, arc)
-        set_value!(line, :active_power_flow, dc_branch.active_power_flow, "MW")
+        set_value!(line, :active_power_setpoint, dc_branch.active_power_flow, "MW")
         limits_from = make_dc_limits(
             dc_branch,
             :min_active_power_limit_from,

@@ -24,8 +24,6 @@ function _pointer_test_system()
         name = name,
         available = true,
         bustype = PSY.ACBusTypes.REF,
-        angle = 0.0,
-        magnitude = 1.0,
         voltage_limits = (min = 0.9, max = 1.1),
         base_voltage = 230.0,
         load_zone = load_zone,
