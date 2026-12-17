@@ -117,6 +117,9 @@ function _add_fixed_admittance!(sys::OpenAPISystem, reg, bus, bus_id::Int, per_u
     return
 end
 
+"""Bus types whose table `voltage` is a regulation target; PQ and isolated buses carry none."""
+const VOLTAGE_TARGET_BUS_TYPES = ("PV", "REF", "SLACK")
+
 """
 Create an `ACBus` per row, plus a `PowerLoad` for every row carrying load, plus
 a `FixedAdmittance` for every row carrying nonzero shunt admittance.
@@ -124,7 +127,11 @@ a `FixedAdmittance` for every row carrying nonzero shunt admittance.
 `number` is the table's bus number and is distinct from `id`: ids come from the
 registry's single counter, shared across every component type.
 """
-function bus_csv_parser!(sys::OpenAPISystem, data::PowerSystemTableData)
+function bus_csv_parser!(
+    sys::OpenAPISystem,
+    rec::RecordedOutputs,
+    data::PowerSystemTableData,
+)
     reg = get_registry(sys)
     per_unit = uses_per_unit(sys)
     area_peaks = _peak_loads(sys, data, _area_name)
@@ -142,12 +149,18 @@ function bus_csv_parser!(sys::OpenAPISystem, data::PowerSystemTableData)
         set_value!(ps_bus, :name, bus.name)
         set_value!(ps_bus, :available, true)
         # RTS writes "Ref"; the enum wants "REF".
-        set_value!(ps_bus, :bustype, uppercase(bus.bus_type))
+        bustype = uppercase(bus.bus_type)
+        set_value!(ps_bus, :bustype, bustype)
+        if bustype in VOLTAGE_TARGET_BUS_TYPES
+            set_value!(ps_bus, :voltage_setpoint, bus.voltage, "pu")
+        end
         set_value!(ps_bus, :area, area_id)
         set_value!(ps_bus, :load_zone, get_id(reg, "LoadZone", _zone_name(bus)))
-        set_value!(ps_bus, :angle, bus.angle, "rad")
-        set_value!(ps_bus, :magnitude, bus.voltage, "pu")
         set_value!(ps_bus, :base_voltage, bus.base_voltage, "kV")
+        bus_id = get_value(ps_bus, :id)
+        record_output!(
+            rec, "PowerFlowVoltageMagnitude", "ACBus", bus_id, bus.name, bus.voltage)
+        record_output!(rec, "PowerFlowVoltageAngle", "ACBus", bus_id, bus.name, bus.angle)
         set_value!(
             ps_bus,
             :voltage_limits,

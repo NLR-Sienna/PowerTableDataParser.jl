@@ -7,6 +7,7 @@ import DataFrames
 import LazyArtifacts
 import JSON
 import OpenAPI
+import PowerOutputSchemas
 
 const IS = InfrastructureSystems
 const PDP = PowerTableDataParser

@@ -2,7 +2,7 @@ function _generation()
     data = PDP.PowerSystemTableData(RTS_GMLC_DIR, 100.0, DESCRIPTORS)
     sys = PDP.OpenAPISystem(100.0)
     PDP.loadzone_csv_parser!(sys, data)
-    PDP.bus_csv_parser!(sys, data)
+    PDP.bus_csv_parser!(sys, PDP.RecordedOutputs("tables"), data)
     PDP.branch_csv_parser!(sys, data)
     PDP.dc_branch_csv_parser!(sys, data)
     PDP.gen_csv_parser!(sys, data)
@@ -109,17 +109,45 @@ end
     for condenser in condensers
         # Base MVA is 0 upstream in RTS-GMLC; a zero base is unusable downstream.
         @test PDP.get_value(condenser, :base_power) ≈ 100.0
+        @test PDP.get_value(condenser, :control_mode) == "FIXED"
+        @test PDP.get_value(condenser, :reactive_power_setpoint) isa Float64
         @test PDP.get_value(condenser, :rating) ≈ 200.0
         limits = PDP.get_value(condenser, :reactive_power_limits)
         @test limits.max ≈ 200.0
     end
 end
 
+@testset "units at voltage target buses carry no reactive power setpoint" begin
+    sys, _ = _generation()
+    target_buses = Set(
+        PDP.get_value(bus, :id) for bus in PDP.get_components(sys, "ACBus") if
+        PDP.get_value(bus, :bustype) in ("PV", "REF", "SLACK")
+    )
+    removed = 0
+    kept = 0
+    for type in setdiff(GENERATOR_TYPES, ["SynchronousCondenser"])
+        for gen in PDP.get_components(sys, type)
+            q = PDP.get_value(gen, :reactive_power_setpoint)
+            @test PDP.get_value(gen, :active_power_setpoint) isa Float64
+            if PDP.get_value(gen, :available) &&
+               PDP.get_value(gen, :bus) in target_buses
+                @test isnothing(q)
+                removed += 1
+            else
+                @test q isa Float64
+                kept += 1
+            end
+        end
+    end
+    @test removed > 0
+    @test kept > 0
+end
+
 @testset "renewables carry a power factor and the mapped prime mover" begin
     sys, _ = _generation()
     for gen in PDP.get_components(sys, "RenewableNonDispatch")
         @test PDP.get_value(gen, :prime_mover_type) == "PVe"
-        @test PDP.get_value(gen, :power_factor) ≈ 1.0
+        @test PDP.get_value(gen, :power_factor_setpoint) ≈ 1.0
     end
     movers = Set(
         PDP.get_value(g, :prime_mover_type) for

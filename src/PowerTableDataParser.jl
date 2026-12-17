@@ -7,6 +7,7 @@ module PowerTableDataParser
 
 export PowerSystemTableData
 export OpenAPISystem
+export write_power_flow_tables
 
 #################################################################################
 # Imports
@@ -17,6 +18,7 @@ import Dates
 import JSON
 import OpenAPI
 import SQLite
+import UUIDs
 import Unicode: normalize
 import YAML
 
@@ -47,6 +49,7 @@ include("openapi/accessors.jl")
 include("openapi/identity.jl")
 include("openapi/units.jl")
 include("openapi/container.jl")
+include("openapi/outputs.jl")
 include("openapi/topology.jl")
 include("openapi/branch.jl")
 include("openapi/cost.jl")

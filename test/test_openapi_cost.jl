@@ -1,4 +1,4 @@
-@testset "RTS thermal cost is a FuelCurve, not a CostCurve" begin
+@testset "RTS thermal cost is an EnergyInputCurve, not a CostCurve" begin
     data = PDP.PowerSystemTableData(RTS_GMLC_DIR, 100.0, DESCRIPTORS)
     gen = first(
         g for
@@ -7,11 +7,15 @@
     )
     cost = PDP.make_thermal_cost(data, gen)
     @test cost.cost_type == "THERMAL"
-    @test cost.variable_operation_cost.value.variable_cost_type == "FUEL"
-    @test cost.variable_operation_cost.value.fuel_cost > 0
+    @test cost.variable_operation_cost.value.variable_cost_type == "ENERGY_INPUT"
+    curve = cost.variable_operation_cost.value
+    @test curve.energy_input_cost.value > 0
     # $/MMBtu in the table and in the model.
-    @test cost.variable_operation_cost.value.fuel_cost ≈ gen.fuel_price
-    @test cost.variable_operation_cost.value.fuel_units.value == "MMBTU"
+    @test curve.energy_input_cost.value ≈ gen.fuel_price
+    # The wire carries unit-vocabulary keys.
+    @test curve.energy_input_units == "MMBtu"
+    @test curve.energy_input_cost_units == "USD/MMBtu"
+    @test curve.energy_input_type.value == "FUEL"
     @test cost.variable_operation_cost.value.power_units.value == "NATURAL_UNITS"
     # Heat rates give an incremental curve over the output points.
     @test cost.variable_operation_cost.value.value_curve.value.curve_type == "INCREMENTAL"
@@ -114,7 +118,7 @@ end
     )
 end
 
-@testset "hydro heat-rate costs are a FuelCurve" begin
+@testset "hydro heat-rate costs are an EnergyInputCurve" begin
     data = PDP.PowerSystemTableData(RTS_GMLC_DIR, 100.0, DESCRIPTORS)
     gen = first(
         g for
@@ -123,6 +127,8 @@ end
     )
     cost = PDP.make_hydro_cost(data, gen)
     @test cost.cost_type == "HYDRO_GEN"
-    @test cost.variable_operation_cost.value.variable_cost_type == "FUEL"
+    @test cost.variable_operation_cost.value.variable_cost_type == "ENERGY_INPUT"
+    @test cost.variable_operation_cost.value.energy_input_units == "MMBtu"
+    @test cost.variable_operation_cost.value.energy_input_cost_units == "USD/MMBtu"
     @test iszero(cost.fixed)
 end

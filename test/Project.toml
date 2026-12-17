@@ -10,6 +10,7 @@ JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
 LazyArtifacts = "4af54fe1-eca0-43a8-85a7-787d91b784e3"
 Logging = "56ddb016-857b-54e1-b83d-db4d58db5568"
 OpenAPI = "d5e62ea6-ddf3-4d43-8e4c-ad5e6c8bfd7d"
+PowerOutputSchemas = "7500e09f-30c4-43c4-8caa-f20255187fa3"
 PowerSystems = "bcd98974-b02a-5e2f-9ee0-a103f5c450dd"
 PowerTableDataParser = "2b750c0e-0bff-11f1-9200-1befd75df6be"
 SQLite = "0aa819cd-b072-5ff4-a722-6bc24af294d9"
@@ -21,8 +22,10 @@ TimeSeries = "9e3dc215-6440-5c97-bce1-76c03772f85e"
 # instead of the working tree, so local changes are never exercised.
 PowerTableDataParser = {path = ".."}
 # Branch pins until the psy6-line InfrastructureSystems and PowerSystems are registered.
-InfrastructureSystems = {url = "https://github.com/Sienna-Platform/InfrastructureSystems.jl.git", rev = "IS4"}
-PowerSystems = {url = "https://github.com/Sienna-Platform/PowerSystems.jl.git", rev = "psy6"}
+InfrastructureSystems = {url = "https://github.com/Sienna-Platform/InfrastructureSystems.jl.git", rev = "jd/openapi-0.6.0"}
+PowerSystems = {url = "https://github.com/Sienna-Platform/PowerSystems.jl.git", rev = "jd/openapi-0.6.0"}
+
+PowerOutputSchemas = {url = "https://github.com/Sienna-Platform/PowerAnalytics.jl.git", rev = "psy6", subdir = "PowerOutputSchemas.jl"}
 
 [compat]
 julia = "^1.10"

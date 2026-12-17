@@ -315,14 +315,14 @@
     {
       "unit": "MW",
       "name": "active_power",
-      "description": "Real power injection setpoint",
+      "description": "Real power injection: the dispatch, and also part of the solved state",
       "unit_system": "device_base",
       "base_reference": "base_mva"
     },
     {
       "unit": "MW",
       "name": "reactive_power",
-      "description": "Reactive power StaticInjection setpoint",
+      "description": "Solved reactive power injection. An available unit at a PV, REF or SLACK bus gets no reactive_power_setpoint; other units take this value as the setpoint",
       "unit_system": "device_base",
       "base_reference": "base_mva",
       "default_value": 0.0
@@ -1071,7 +1071,7 @@
     {
       "unit": "MVar",
       "name": "reactive_power",
-      "description": "Reactive power StaticInjection setpoint",
+      "description": "Solved reactive power injection. An available unit at a PV, REF or SLACK bus gets no reactive_power_setpoint; other units take this value as the setpoint",
       "unit_system": "device_base",
       "default_value": 0.0
     },
@@ -1207,7 +1207,7 @@
     {
       "unit": "kV",
       "name": "voltage",
-      "description": "voltage magnitude setpoint",
+      "description": "Solved voltage magnitude. At PV, REF and SLACK buses it is also the regulation target (voltage_setpoint). The generator V Setpoint column is unused",
       "unit_system": "device_base",
       "base_reference": "base_voltage",
       "default_value": null
@@ -1215,7 +1215,7 @@
     {
       "unit": "radian",
       "name": "angle",
-      "description": "voltage angle setpoint",
+      "description": "Solved voltage angle",
       "default_value": null
     },
     {

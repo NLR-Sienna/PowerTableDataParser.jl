@@ -39,8 +39,6 @@ end
     PDP.set_value!(line, :name, "L1")
     PDP.set_value!(line, :available, true)
     PDP.set_value!(line, :arc, 0)
-    PDP.set_value!(line, :active_power_flow, 0.0, "MW")
-    PDP.set_value!(line, :reactive_power_flow, 0.0, "MVAr")
     PDP.set_value!(line, :base_power, 100.0, "MVA")
     PDP.set_value!(line, :r, 0.01, "pu")
     PDP.set_value!(line, :x, 0.1, "pu")

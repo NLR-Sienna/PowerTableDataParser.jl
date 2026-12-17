@@ -321,8 +321,8 @@ function make_thermal_generator(
         :operation_cost,
         make_thermal_cost(data, gen, cols; per_unit = uses_per_unit(sys)),
     )
-    set_value!(component, :active_power, gen.active_power, "MW")
-    set_value!(component, :reactive_power, reactive_power, "MVAr")
+    set_value!(component, :active_power_setpoint, gen.active_power, "MW")
+    set_value!(component, :reactive_power_setpoint, reactive_power, "MVAr")
     set_value!(
         component,
         :rating,
@@ -362,7 +362,8 @@ function make_synchronous_condenser(
     set_value!(component, :name, gen.name)
     set_value!(component, :available, gen.available)
     set_value!(component, :bus, bus_id)
-    set_value!(component, :reactive_power, reactive_power, "MVAr")
+    set_value!(component, :control_mode, "FIXED")
+    set_value!(component, :reactive_power_setpoint, reactive_power, "MVAr")
     set_value!(
         component,
         :rating,
@@ -395,8 +396,8 @@ function make_renewable_generator(
         make_renewable_cost(data, gen, cols; per_unit = uses_per_unit(sys)),
     )
     set_value!(component, :prime_mover_type, prime_mover_type(gen.unit_type))
-    set_value!(component, :active_power, gen.active_power, "MW")
-    set_value!(component, :reactive_power, reactive_power, "MVAr")
+    set_value!(component, :active_power_setpoint, gen.active_power, "MW")
+    set_value!(component, :reactive_power_setpoint, reactive_power, "MVAr")
     set_value!(
         component,
         :rating,
@@ -404,7 +405,7 @@ function make_renewable_generator(
         "MVA",
     )
     _set_optional!(component, :reactive_power_limits, reactive_power_limits, "MVAr")
-    set_value!(component, :power_factor, gen.power_factor, "1")
+    set_value!(component, :power_factor_setpoint, gen.power_factor, "1")
     set_value!(component, :base_power, device_base_power(sys, gen), "MVA")
     return component
 end
@@ -429,15 +430,15 @@ function make_renewable_generator(
     set_value!(component, :available, gen.available)
     set_value!(component, :bus, bus_id)
     set_value!(component, :prime_mover_type, prime_mover_type(gen.unit_type))
-    set_value!(component, :active_power, gen.active_power, "MW")
-    set_value!(component, :reactive_power, reactive_power, "MVAr")
+    set_value!(component, :active_power_setpoint, gen.active_power, "MW")
+    set_value!(component, :reactive_power_setpoint, reactive_power, "MVAr")
     set_value!(
         component,
         :rating,
         calculate_gen_rating(_active_power_limits(gen), reactive_power_limits),
         "MVA",
     )
-    set_value!(component, :power_factor, gen.power_factor, "1")
+    set_value!(component, :power_factor_setpoint, gen.power_factor, "1")
     set_value!(component, :base_power, device_base_power(sys, gen), "MVA")
     return component
 end
@@ -463,8 +464,8 @@ function make_hydro_dispatch(
         make_hydro_cost(data, gen, cols; per_unit = uses_per_unit(sys)),
     )
     set_value!(component, :prime_mover_type, prime_mover_type(gen.unit_type))
-    set_value!(component, :active_power, gen.active_power, "MW")
-    set_value!(component, :reactive_power, reactive_power, "MVAr")
+    set_value!(component, :active_power_setpoint, gen.active_power, "MW")
+    set_value!(component, :reactive_power_setpoint, reactive_power, "MVAr")
     set_value!(
         component,
         :rating,
@@ -586,8 +587,8 @@ function make_hydro_turbine(
         :operation_cost,
         make_hydro_cost(data, gen, cols; per_unit = uses_per_unit(sys)),
     )
-    set_value!(component, :active_power, gen.active_power, "MW")
-    set_value!(component, :reactive_power, reactive_power, "MVAr")
+    set_value!(component, :active_power_setpoint, gen.active_power, "MW")
+    set_value!(component, :reactive_power_setpoint, reactive_power, "MVAr")
     set_value!(
         component,
         :rating,
@@ -660,7 +661,7 @@ function make_storage(
         "1",
     )
     set_value!(component, :rating, row.rating, "MVA")
-    set_value!(component, :active_power, row.active_power, "MW")
+    set_value!(component, :active_power_setpoint, row.active_power, "MW")
     set_value!(
         component,
         :input_active_power_limits,
@@ -678,7 +679,7 @@ function make_storage(
         :efficiency,
         IC.InOut(; in = row.input_efficiency, out = row.output_efficiency),
     )
-    set_value!(component, :reactive_power, reactive_power, "MVAr")
+    set_value!(component, :reactive_power_setpoint, reactive_power, "MVAr")
     _set_optional!(component, :reactive_power_limits, reactive_power_limits, "MVAr")
     set_value!(component, :base_power, row.base_power, "MVA")
     return component
@@ -759,22 +760,44 @@ function _make_generator(
     return make_storage(sys, data, gen, bus_id, storage)
 end
 
+function _voltage_target_bus_ids(sys::OpenAPISystem)
+    return Set{Int}(
+        get_value(bus, :id) for bus in get_components(sys, "ACBus") if
+        get_value(bus, :bustype) in VOLTAGE_TARGET_BUS_TYPES
+    )
+end
+
+"""
+An available unit at a PV, REF or SLACK bus holds the bus voltage, so the table's reactive
+power for it is a solved value and not a setpoint. Remove the setpoint for such a unit.
+"""
+function _remove_solved_reactive_power!(::Val, component::Staged, target_buses::Set{Int})
+    if get_value(component, :available) && get_value(component, :bus) in target_buses
+        set_value!(component, :reactive_power_setpoint, nothing, "MVAr")
+    end
+    return
+end
+
+# A FIXED condenser requires a reactive power setpoint.
+function _remove_solved_reactive_power!(
+    ::Val{:SynchronousCondenser},
+    ::Staged,
+    ::Set{Int},
+)
+    return
+end
+
 function gen_csv_parser!(sys::OpenAPISystem, data::PowerSystemTableData)
     reg = get_registry(sys)
     storage = cache_storage(data; per_unit = uses_per_unit(sys))
     cols = cost_columns(data)
+    target_buses = _voltage_target_bus_ids(sys)
     for gen in iterate_rows(data, InputCategory.GENERATOR; per_unit = uses_per_unit(sys))
         bus_id = get_bus_id(reg, Int(gen.bus_id))
-        type_name = get_generator_type(gen.fuel, gen.unit_type, data.generator_mapping)
-        component = _make_generator(
-            Val(Symbol(type_name)),
-            sys,
-            data,
-            gen,
-            bus_id,
-            storage,
-            cols,
-        )
+        gen_type =
+            Val(Symbol(get_generator_type(gen.fuel, gen.unit_type, data.generator_mapping)))
+        component = _make_generator(gen_type, sys, data, gen, bus_id, storage, cols)
+        _remove_solved_reactive_power!(gen_type, component, target_buses)
         add_component!(sys, component)
     end
     return
