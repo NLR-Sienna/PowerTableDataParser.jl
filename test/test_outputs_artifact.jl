@@ -66,7 +66,8 @@ end
 
 _reader(dir) =
     IS.open_outputs_reader(dir; check = PowerOutputSchemas.check_power_convention)
-_read(reader, entry, type) = IS.read_dataset(Float64, reader, "model", entry, type)[1]
+_read(reader, entry, type) =
+    IS.read_dataset(Float64, reader, "model", PDP._dataset_name(entry, type))[1]
 _axis(reader, type) = IS.read_axis_data(reader, "model", type)
 
 @testset "Artifact: RTS tables" begin

@@ -74,9 +74,11 @@ function record_output!(
 end
 
 const OUTPUTS_MODEL_NAME = "model"
-# The outputs schema requires a container from the optimization store kinds, and PowerFlows
-# stores these entries as aux_variables.
-const OUTPUTS_CONTAINER = "aux_variables"
+"""
+The name of the dataset holding `entry` for the components of `type`:
+`"<entry>__<type>"`. PowerFlows names its datasets the same way.
+"""
+_dataset_name(entry::AbstractString, type::AbstractString) = "$(entry)__$(type)"
 const SYSTEM_DOCUMENT_FILE = "system.json"
 
 """
@@ -158,7 +160,7 @@ function _write_artifact(dir::AbstractString, sys::OpenAPISystem, rec::RecordedO
     for type in sort!(unique!([type for (_, type) in keys_by_type]))
         entry = minimum(e for (e, t) in keys_by_type if t == type)
         dataset = datasets[(entry, type)]
-        axis = IS.ComponentAxis([IS.ComponentAxisColumn(type, true)], length(dataset.ids))
+        axis = IS.ComponentAxis([IS.ComponentAxisColumn(type)], length(dataset.ids))
         component_axes[type] = axis
         push!(axes, axis)
         axis_data[(OUTPUTS_MODEL_NAME, IS.axis_name(axis))] = IS.AxisData(
@@ -168,20 +170,21 @@ function _write_artifact(dir::AbstractString, sys::OpenAPISystem, rec::RecordedO
     end
 
     descriptors = IS.OutputDataset[]
-    values = Dict{NTuple{4, String}, Matrix{Float64}}()
+    values = Dict{Tuple{String, String}, Matrix{Float64}}()
     for (entry, type) in keys_by_type
         kind = RECORDED_DATASETS[entry]
+        name = _dataset_name(entry, type)
         push!(
             descriptors,
             IS.dataset_descriptor(
-                OUTPUTS_CONTAINER, entry, type, "",
+                name, entry,
                 IS.OutputAxis[time_axis, component_axes[type]];
                 quantity_kind = kind.quantity_kind,
                 unit_system = kind.unit_system,
                 natural_units = kind.natural_units,
             ),
         )
-        values[(OUTPUTS_MODEL_NAME, entry, type, "")] =
+        values[(OUTPUTS_MODEL_NAME, name)] =
             reshape(datasets[(entry, type)].values, :, 1)
     end
 
