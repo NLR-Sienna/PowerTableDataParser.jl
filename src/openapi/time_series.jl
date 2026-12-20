@@ -556,7 +556,7 @@ function add_time_series!(sys::OpenAPISystem, metadata_file::AbstractString)
             entry.component_name,
         )
         df = get!(
-            () -> CSV.read(entry.data_file, DataFrames.DataFrame),
+            () -> CSV.read(entry.data_file, DataFrames.DataFrame; on_error = :error),
             csv_cache,
             entry.data_file,
         )

@@ -127,7 +127,7 @@ function fix_rts_data(input_dir::AbstractString, output_dir)
     isfile(gen_path) || error("gen.csv not found in $input_dir")
     # Read every column as a string so untouched cells round-trip byte-for-byte
     # instead of being reformatted by the CSV writer.
-    gen = DataFrames.DataFrame(CSV.File(gen_path; types = String))
+    gen = DataFrames.DataFrame(CSV.File(gen_path; types = String, on_error = :error))
     gen, gen_changes = fix_generator_base_mva(gen)
     append!(changes, gen_changes)
 

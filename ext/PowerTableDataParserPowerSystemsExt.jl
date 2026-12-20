@@ -89,7 +89,7 @@ function PDP.add_time_series_from_pointers!(
         push!(seen, key)
 
         path = normpath(joinpath(base_dir, String(entry["data_file"])))
-        df = get!(() -> CSV.read(path, DataFrames.DataFrame), csv_cache, path)
+        df = get!(() -> CSV.read(path, DataFrames.DataFrame; on_error = :error), csv_cache, path)
         parsed = PDP.read_pointer_csv_values(df, component_name, entry_res)
         isnothing(parsed) && continue
         values, initial_timestamp = parsed

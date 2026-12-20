@@ -220,7 +220,7 @@ function PowerSystemTableData(
                         @info "Parsing csv data in $file ..."
                         encountered_files += 1
                         fpath = joinpath(directory, d_file, file)
-                        raw_data = DataFrames.DataFrame(CSV.File(fpath))
+                        raw_data = DataFrames.DataFrame(CSV.File(fpath; on_error = :error))
                         d_file_data[split(file, r"[.]")[1]] = raw_data
                     end
                 end
@@ -234,7 +234,7 @@ function PowerSystemTableData(
                 @info "Parsing csv data in $d_file ..."
                 encountered_files += 1
                 fpath = joinpath(directory, d_file)
-                raw_data = DataFrames.DataFrame(CSV.File(fpath))
+                raw_data = DataFrames.DataFrame(CSV.File(fpath; on_error = :error))
                 data[split(d_file, r"[.]")[1]] = raw_data
                 @info "Successfully parsed $d_file"
             end

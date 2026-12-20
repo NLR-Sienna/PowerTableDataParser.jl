@@ -47,3 +47,16 @@ end
         @test_throws ErrorException PDP.get_generator_mapping(path)
     end
 end
+
+@testset "PowerSystemTableData throws on a malformed csv row" begin
+    mktempdir() do dir
+        write(joinpath(dir, "bus.csv"), "name,number\nbus1,1\nbus2,2,extra\n")
+        @test_logs (:error, r"Error occurred while parsing") match_mode = :any begin
+            @test_throws PDP.CSV.ParseError PDP.PowerSystemTableData(
+                dir,
+                100.0,
+                DESCRIPTORS,
+            )
+        end
+    end
+end
